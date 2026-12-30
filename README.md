@@ -1,9 +1,9 @@
-# Offline Transcriber
+# Kasa Offline
 
-**Try it: https://tinyasr-phone.vercel.app**
+**Try it: https://kasa-offline.vercel.app**
 
 A small installable phone app around [TinyASR](https://github.com/dkaraush/tinyasr). Speech becomes text on the phone;
-no audio is uploaded. The first launch needs internet to download the model (about 40 MB). After that it works offline.
+no audio or text is uploaded. The hosted version counts page visits with cookie-free Vercel Web Analytics. The first launch needs internet to download the model (about 40 MB). After that it works offline.
 
 Static files, no build step. It must be served over HTTPS for the microphone to work, with the headers in `vercel.json`
 for multi-threading.

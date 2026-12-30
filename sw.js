@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone. The speech models are cached separately by worker.js.
-const SHELL = "shell-v2";
+const SHELL = "shell-v3";
 const FILES = ["./", "style.css", "app.js", "models.js", "worker.js", "helper.js", "mic.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "wasm/tinyasr.wasm", "wasm/tinyasr-relaxed.wasm", "wasm/tinyasr-mt.wasm", "wasm/tinyasr-mt-relaxed.wasm"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));

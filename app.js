@@ -77,18 +77,38 @@ worker.onmessage = ({ data: m }) => {
 };
 
 // ---------------------------------------------------------- microphone
+// iPhones fetch worklet scripts past the service worker, so by address this fails with no internet.
+// The script is read into memory at start-up and handed over from there.
+const micCode = fetch("mic.js").then((r) => { if (!r.ok) throw new Error("status " + r.status); return r.text(); });
+micCode.catch(() => {});
+async function micNode(ctx, onChunk) {
+  const code = await micCode;
+  const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+  try {
+    await ctx.audioWorklet.addModule(url);
+    const node = new AudioWorkletNode(ctx, "mic");
+    node.port.onmessage = (e) => onChunk(e.data);
+    return node;
+  } catch {   // the older way to read the microphone, running the same resampler
+    let Mic;
+    new Function("AudioWorkletProcessor", "registerProcessor", "sampleRate", code)(
+      class { constructor() { this.port = { postMessage: onChunk }; } }, (_, c) => { Mic = c; }, ctx.sampleRate);
+    const mic = new Mic(), node = ctx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = (e) => mic.process([[e.inputBuffer.getChannelData(0)]]);
+    return node;
+  } finally { URL.revokeObjectURL(url); }
+}
 async function openMic(onChunk) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
   const ctx = new AudioContext();
+  let node;
   try {
-    await ctx.audioWorklet.addModule("mic.js");
-    const node = new AudioWorkletNode(ctx, "mic");
-    node.port.onmessage = (e) => onChunk(e.data);
+    node = await micNode(ctx, onChunk);
     ctx.createMediaStreamSource(stream).connect(node);
     node.connect(ctx.destination);   // silent; keeps the node running
     if (ctx.state === "suspended") await ctx.resume();
   } catch (e) { closeMic({ stream, ctx }); throw e; }
-  return { stream, ctx };
+  return { stream, ctx, node };   // node is kept so it is not garbage collected
 }
 function closeMic(m) { m?.stream.getTracks().forEach((t) => t.stop()); m?.ctx.close(); }
 async function start() {
