@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offline Transcriber</title>
+<meta name="description" content="Speech to text that runs on your phone, with no internet.">
+<meta name="theme-color" content="#10231c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Offline Transcriber</h1>
+  <span id="net" class="net"></span>
+</header>
+<main id="text" class="empty" aria-live="polite"></main>
+<footer>
+  <div id="bar" hidden><i></i></div>
+  <p id="status" role="status">Starting…</p>
+  <div class="controls">
+    <button id="copy" disabled>Copy</button>
+    <button id="rec" disabled aria-label="Start recording"><span></span></button>
+    <button id="clear" disabled>Clear</button>
+  </div>
+  <div class="row">
+    <select id="lang" aria-label="Language"></select>
+    <label class="file">Open audio<input id="file" type="file" accept="audio/*,video/*" hidden></label>
+  </div>
+  <p class="credit">TinyASR by Telegram. Your audio stays on this phone.<br>
+    <a href="https://github.com/JohnEvansOkyere/tinyasr-phone" target="_blank" rel="noopener">Source code</a> (GPL-3.0)</p>
+</footer>
+<script src="models.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
